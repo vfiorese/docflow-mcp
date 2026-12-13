@@ -1,0 +1,133 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "eu.getdocflow/docflow",
+  "title": "DocFlow \u2014 private e-signature for agents",
+  "description": "E-signature for agents: 9 tools, OAuth 2.1, pay only per signed document, never stored.",
+  "version": "1.1.1",
+  "websiteUrl": "https://getdocflow.eu",
+  "icons": [
+    {
+      "src": "https://getdocflow.eu/icon.svg",
+      "mimeType": "image/svg+xml",
+      "sizes": [
+        "any"
+      ]
+    }
+  ],
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://getdocflow.eu/mcp",
+      "headers": [
+        {
+          "name": "Authorization",
+          "description": "Optional when the client uses OAuth 2.1. For API-key clients: a DocFlow API key (df_live_... or df_test_...) \u2014 the same key used by the REST API, created in Settings \u2192 API or returned by POST /api/v1/signup. Sent as 'Bearer df_live_...'.",
+          "isRequired": false,
+          "isSecret": true,
+          "value": "Bearer {docflow_api_key}",
+          "variables": {
+            "docflow_api_key": {
+              "description": "Your DocFlow API key, format df_live_... (omit when using OAuth)",
+              "isRequired": false,
+              "isSecret": true
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "_meta": {
+    "io.modelcontextprotocol.registry/publisher-provided": {
+      "pricing": {
+        "model": "pay-per-successfully-signed-document",
+        "billing_enabled": false,
+        "checkout_enabled": false,
+        "status": "approved-pricing-billing-not-yet-enabled",
+        "currency": "USD",
+        "free_signed_documents_per_month": 10,
+        "packs": [
+          {
+            "credits": 25,
+            "price_cents": 1500
+          },
+          {
+            "credits": 100,
+            "price_cents": 5000
+          },
+          {
+            "credits": 500,
+            "price_cents": 20000
+          }
+        ],
+        "charge_event": "Live process delivered after all required signers sign and approvers approve.",
+        "never_charged": [
+          "unsigned",
+          "partially signed",
+          "declined",
+          "expired",
+          "cancelled",
+          "test processes",
+          "API/MCP calls"
+        ],
+        "seats": 0,
+        "subscriptions": false,
+        "headline": "Everyone is a free client. Pay only per successfully signed document ($0.40-$0.60 at volume), never per seat."
+      },
+      "signup": {
+        "botSignupUrl": "https://getdocflow.eu/api/v1/signup",
+        "method": "POST",
+        "returns": "df_test_ key immediately; df_live_ after email-code or DNS-TXT verification.",
+        "humanSignupUrl": "https://getdocflow.eu/#/register"
+      },
+      "authentication": {
+        "apiKey": {
+          "type": "http",
+          "scheme": "bearer",
+          "formats": [
+            "df_live_...",
+            "df_test_..."
+          ]
+        },
+        "oauth2": {
+          "issuer": "https://getdocflow.eu",
+          "protectedResourceMetadata": "https://getdocflow.eu/.well-known/oauth-protected-resource",
+          "authorizationServerMetadata": "https://getdocflow.eu/.well-known/oauth-authorization-server",
+          "grantTypes": [
+            "authorization_code",
+            "refresh_token"
+          ],
+          "pkceCodeChallengeMethods": [
+            "S256"
+          ],
+          "scopes": [
+            "docflow:read",
+            "docflow:write"
+          ],
+          "resource": "https://getdocflow.eu/mcp"
+        }
+      },
+      "tools": [
+        "docflow_create_process",
+        "docflow_get_process",
+        "docflow_list_processes",
+        "docflow_download_signed_pdf",
+        "docflow_get_audit_trail",
+        "docflow_cancel_process",
+        "docflow_remind_signer",
+        "docflow_replace_signer",
+        "docflow_request_feature"
+      ],
+      "discovery": {
+        "serverJson": "https://getdocflow.eu/server.json",
+        "serverCard": "https://getdocflow.eu/mcp/server-card",
+        "llmsTxt": "https://getdocflow.eu/llms.txt",
+        "trust": "https://getdocflow.eu/trust",
+        "sandbox": "https://getdocflow.eu/sandbox"
+      }
+    }
+  },
+  "repository": {
+    "url": "https://github.com/vfiorese/docflow-mcp",
+    "source": "github"
+  }
+}
